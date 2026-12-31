@@ -17,7 +17,7 @@ These are at the top of the script.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `OUTLOOK_FOLDER` | `Protection and Trouble` | Name of the Outlook folder to watch |
+| `OUTLOOK_FOLDER` | `folder name` | Name of the Outlook folder to watch |
 | `WINDOWS_FOLDER` | `C:\EmailArchive` | Where the files are saved |
 | `DAYS_BACK` | `30` | How many days of email each sweep checks |
 

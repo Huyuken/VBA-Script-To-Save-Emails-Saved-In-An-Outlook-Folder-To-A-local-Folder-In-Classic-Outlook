@@ -8,7 +8,7 @@ An Outlook rule sorts matching emails into the folder. The script only makes cop
 
 - Windows with **classic Outlook**. The new Outlook doesn't run VBA.
 - Permission to run Outlook macros.
-- An Outlook folder named `Protection and Trouble`, directly under the default Inbox. Shared mailboxes aren't supported.
+- can run in any outlook folder. Shared mailboxes aren't supported.
 - An Outlook rule that moves the alert emails into that folder.
 
 ## Settings

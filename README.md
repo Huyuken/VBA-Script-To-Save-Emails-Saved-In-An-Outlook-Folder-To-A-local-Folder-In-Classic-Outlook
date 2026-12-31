@@ -4,6 +4,8 @@ An Outlook VBA script that saves a copy of each email in one Outlook folder to a
 
 An Outlook rule sorts matching emails into the folder. The script only makes copies: it never moves, changes or deletes the originals.
 
+This can help you save important emails locally
+
 ## Requirements
 
 - Windows with **classic Outlook**. The new Outlook doesn't run VBA.

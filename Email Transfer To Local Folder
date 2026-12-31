@@ -1,0 +1,77 @@
+Option Explicit
+
+' folder path variables and other reusable settings
+Private Const OUTLOOK_FOLDER As String = "folder name"
+Private Const WINDOWS_FOLDER As String = "C:\EmailArchive"
+Private Const LOG_FOLDER As String = WINDOWS_FOLDER & "\Logs"
+Private Const DAYS_BACK As Long = 30
+
+Private WithEvents Alerts As Outlook.Items
+
+' open the Outlook folder (runs once when Outlook opens)
+Private Sub Application_Startup()
+    On Error GoTo Failed
+
+    If Dir$(WINDOWS_FOLDER, vbDirectory) = "" Then MkDir WINDOWS_FOLDER
+
+    Dim inbox As Outlook.Folder
+    Set inbox = Application.Session.GetDefaultFolder(olFolderInbox)
+    Set Alerts = inbox.Folders(OUTLOOK_FOLDER).Items
+
+    SweepFolder
+    Exit Sub
+Failed:
+    Dim reason As String
+    reason = Err.Description
+    LogError "Startup failed: " & reason
+    MsgBox "Email archiver failed to start: " & reason
+End Sub
+
+' Runs when an email lands in the folder
+Private Sub Alerts_ItemAdd(ByVal Item As Object)
+    SweepFolder
+End Sub
+
+' copy the emails in the folder to the Windows folder
+Private Sub SweepFolder()
+    On Error GoTo Failed
+
+    Dim cutoff As String, recent As Outlook.Items, entry As Object
+    cutoff = Format$(Now - DAYS_BACK, "ddddd h:nn AMPM")
+    Set recent = Alerts.Restrict("[ReceivedTime] >= '" & cutoff & "'")
+
+    For Each entry In recent
+        If TypeOf entry Is Outlook.MailItem Then SaveEmail entry
+    Next entry
+    Exit Sub
+Failed:
+    LogError "Sweep failed: " & Err.Description
+End Sub
+
+' continued: save one email, skipping it if the file already exists
+Private Sub SaveEmail(ByVal mail As Outlook.MailItem)
+    On Error GoTo Failed
+    If mail.DownloadState <> olFullItem Then Exit Sub
+
+    Dim filePath As String
+    filePath = WINDOWS_FOLDER & "\" & Format$(mail.ReceivedTime, "yyyymmdd-hhnnss") _
+               & "_" & Right$(mail.EntryID, 48) & ".msg"
+
+    If Dir$(filePath) = "" Then mail.SaveAs filePath, olMSGUnicode
+    Exit Sub
+Failed:
+    LogError "Save failed: " & Err.Description & " (" & filePath & ")"
+End Sub
+
+' failures go to a log file in the log folder
+Private Sub LogError(ByVal message As String)
+    On Error Resume Next
+    If Dir$(LOG_FOLDER, vbDirectory) = "" Then MkDir LOG_FOLDER
+
+    Dim fileNumber As Integer
+    fileNumber = FreeFile
+    Open LOG_FOLDER & "\errors.log" For Append As #fileNumber
+    Print #fileNumber, Format$(Now, "yyyy-mm-dd hh:nn:ss") & "  " & message
+    Close #fileNumber
+End Sub
+
